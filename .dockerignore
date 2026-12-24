@@ -1,0 +1,10 @@
+.venv
+.git
+var
+evals/traces
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.env
+PHASES.md
