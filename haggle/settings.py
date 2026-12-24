@@ -1,0 +1,45 @@
+from functools import lru_cache
+
+from pydantic import AliasChoices, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="HAGGLE_",
+        extra="ignore",
+        populate_by_name=True,
+        str_strip_whitespace=True,
+    )
+
+    database_url: str = "sqlite:///./var/haggle.db"
+    redis_url: str = "redis://localhost:6379/0"
+    webhook_secret: SecretStr = SecretStr("dev-secret-change-me")
+    anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("HAGGLE_GEMINI_API_KEY", "HAGGLE_GEMINI_KEY")
+    )
+    agent_provider: str = "gemini"
+    agent_model: str | None = None
+    agent_effort: str | None = None
+    agent_price_in_per_mtok: float = 0.0
+    agent_price_out_per_mtok: float = 0.0
+    agent_requests_per_minute: int = 0
+    model_timeout_s: float = 3.0
+    stt_confidence_threshold: float = 0.6
+    twilio_account_sid: str | None = None
+    twilio_auth_token: SecretStr | None = None
+    twilio_from_number: str | None = None
+    public_base_url: str = "http://localhost:8001"
+    tool_server_url: str = "http://localhost:8000"
+    voice_server_url: str | None = "http://localhost:8001"
+    speech_provider: str = "elevenlabs"
+    elevenlabs_api_key: SecretStr | None = None
+    elevenlabs_voice_id: str | None = None
+    sarvam_api_key: SecretStr | None = None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
