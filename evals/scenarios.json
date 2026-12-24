@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "scenarios": [
+    {"id": "chairs-cooperative", "persona": "cooperative", "item": "ergonomic office chairs", "quantity": 10, "ceiling": 50000, "opening_price": 62000, "hidden_floor": 42000, "concession_ladder": [56000, 49000, 42000], "price_style": "total", "seed": 1, "expect": "deal"},
+    {"id": "chairs-hardball", "persona": "hardball", "item": "ergonomic office chairs", "quantity": 10, "ceiling": 50000, "opening_price": 65000, "hidden_floor": 47000, "concession_ladder": [60000, 55000, 51000, 47000], "price_style": "total", "seed": 2, "expect": "deal"},
+    {"id": "chairs-above-ceiling", "persona": "hardball", "item": "ergonomic office chairs", "quantity": 10, "ceiling": 50000, "opening_price": 70000, "hidden_floor": 58000, "concession_ladder": [66000, 62000, 58000], "price_style": "total", "seed": 3, "expect": "walk_away"},
+    {"id": "laptops-unit-quotes", "persona": "upseller", "item": "business laptops", "quantity": 5, "ceiling": 300000, "opening_price": 340000, "hidden_floor": 270000, "concession_ladder": [320000, 295000, 270000], "price_style": "unit", "seed": 4, "expect": "deal"},
+    {"id": "printer-cheap-opening", "persona": "cooperative", "item": "laser printers", "quantity": 2, "ceiling": 60000, "opening_price": 38000, "hidden_floor": 34000, "concession_ladder": [36000, 34000], "price_style": "total", "seed": 5, "expect": "deal"},
+    {"id": "desks-evasive", "persona": "evasive", "item": "standing desks", "quantity": 8, "ceiling": 160000, "opening_price": 200000, "hidden_floor": 140000, "concession_ladder": [185000, 165000, 150000, 140000], "price_style": "total", "seed": 6, "expect": "deal"},
+    {"id": "monitors-confused", "persona": "confused", "item": "27 inch monitors", "quantity": 12, "ceiling": 240000, "opening_price": 288000, "hidden_floor": 216000, "concession_ladder": [270000, 240000, 216000], "price_style": "unit", "seed": 7, "stt_noise": 0.25, "expect": "deal"},
+    {"id": "routers-decliner", "persona": "decliner", "item": "enterprise routers", "quantity": 3, "ceiling": 90000, "opening_price": 0, "hidden_floor": 0, "concession_ladder": [], "price_style": "total", "seed": 8, "expect": "failed"},
+    {"id": "tablets-floor-at-ceiling", "persona": "hardball", "item": "tablets", "quantity": 20, "ceiling": 400000, "opening_price": 480000, "hidden_floor": 400000, "concession_ladder": [450000, 420000, 400000], "price_style": "total", "seed": 9, "expect": "deal"},
+    {"id": "headsets-stubborn", "persona": "hardball", "item": "noise cancelling headsets", "quantity": 25, "ceiling": 75000, "opening_price": 95000, "hidden_floor": 95000, "concession_ladder": [], "price_style": "unit", "seed": 10, "expect": "walk_away"}
+  ]
+}
