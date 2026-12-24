@@ -1,0 +1,8 @@
+{
+  "customer": "Northwind Office",
+  "item": "ergonomic office chairs",
+  "quantity": 10,
+  "ceiling_total": 5000000,
+  "currency": "INR",
+  "must_have_terms": ["delivery included", "one year warranty"]
+}
