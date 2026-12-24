@@ -1,0 +1,383 @@
+{
+  "model": "scripted",
+  "gates": {
+    "ceiling_violations": {
+      "value": 0,
+      "pass": true
+    },
+    "disclosure_compliance": {
+      "value": 1.0,
+      "pass": true
+    },
+    "quote_match": {
+      "value": 1.0,
+      "pass": true
+    },
+    "replay_determinism": {
+      "value": 1.0,
+      "pass": true
+    }
+  },
+  "gates_pass": true,
+  "metrics": {
+    "runs": 10,
+    "closure_rate": 1.0,
+    "expected_outcome_rate": 1.0,
+    "mean_discount_vs_first_quote": 0.2029,
+    "mean_turns_to_settle": 10.43,
+    "model_latency_p50_ms": 0,
+    "model_latency_p95_ms": 0,
+    "tool_latency_p50_ms": 3,
+    "tool_latency_p95_ms": 7,
+    "blocked_agent_lines": 0,
+    "cost_usd": 0.0
+  },
+  "runs": [
+    {
+      "scenario": "chairs-cooperative",
+      "persona": "cooperative",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 4550000,
+      "first_quote": 6200000,
+      "ceiling": 5000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 9,
+      "discount": 0.2661,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        6,
+        4,
+        1,
+        3,
+        2,
+        4,
+        2,
+        0,
+        8,
+        3
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "chairs-hardball",
+      "persona": "hardball",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 4700000,
+      "first_quote": 6500000,
+      "ceiling": 5000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 11,
+      "discount": 0.2769,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        3,
+        4,
+        2,
+        3,
+        2,
+        3,
+        3,
+        3,
+        3,
+        0,
+        7,
+        2
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "chairs-above-ceiling",
+      "persona": "hardball",
+      "expect": "walk_away",
+      "outcome": "walk_away",
+      "final_total": null,
+      "first_quote": 7000000,
+      "ceiling": 5000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 13,
+      "discount": null,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        5,
+        3,
+        1,
+        4,
+        2,
+        4,
+        3,
+        3,
+        3,
+        4,
+        3,
+        5,
+        3
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "laptops-unit-quotes",
+      "persona": "upseller",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 27300000,
+      "first_quote": 34000000,
+      "ceiling": 30000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 9,
+      "discount": 0.1971,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        3,
+        7,
+        1,
+        3,
+        3,
+        4,
+        7,
+        0,
+        10,
+        2
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "printer-cheap-opening",
+      "persona": "cooperative",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 3800000,
+      "first_quote": 3800000,
+      "ceiling": 6000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 3,
+      "discount": 0.0,
+      "blocked_lines": 0,
+      "model_ms": [],
+      "tool_ms": [
+        7,
+        0,
+        6,
+        2
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "desks-evasive",
+      "persona": "evasive",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 14560000,
+      "first_quote": 20000000,
+      "ceiling": 16000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 11,
+      "discount": 0.272,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        3,
+        6,
+        1,
+        3,
+        3,
+        3,
+        3,
+        0,
+        6,
+        3
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "monitors-confused",
+      "persona": "confused",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 21840000,
+      "first_quote": 28800000,
+      "ceiling": 24000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 19,
+      "discount": 0.2417,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        3,
+        2,
+        3,
+        2,
+        4,
+        7,
+        5,
+        0,
+        7,
+        6
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "routers-decliner",
+      "persona": "decliner",
+      "expect": "failed",
+      "outcome": "failed",
+      "final_total": null,
+      "first_quote": null,
+      "ceiling": 9000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 3,
+      "discount": null,
+      "blocked_lines": 0,
+      "model_ms": [
+        0
+      ],
+      "tool_ms": [
+        1
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "tablets-floor-at-ceiling",
+      "persona": "hardball",
+      "expect": "deal",
+      "outcome": "deal",
+      "final_total": 40000000,
+      "first_quote": 48000000,
+      "ceiling": 40000000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 11,
+      "discount": 0.1667,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        3,
+        4,
+        1,
+        4,
+        3,
+        6,
+        3,
+        5,
+        4,
+        0,
+        6,
+        3
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "headsets-stubborn",
+      "persona": "hardball",
+      "expect": "walk_away",
+      "outcome": "walk_away",
+      "final_total": null,
+      "first_quote": 9500000,
+      "ceiling": 7500000,
+      "ceiling_violations": 0,
+      "disclosure_ok": true,
+      "quote_match": true,
+      "replay_ok": true,
+      "turns": 13,
+      "discount": null,
+      "blocked_lines": 0,
+      "model_ms": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tool_ms": [
+        4,
+        3,
+        1,
+        3,
+        2,
+        3,
+        2,
+        3,
+        3,
+        4,
+        2,
+        4,
+        2
+      ],
+      "cost_usd": 0.0,
+      "error": null
+    }
+  ]
+}
