@@ -1,4 +1,4 @@
-.PHONY: install test lint typecheck check eval eval-live eval-claude call preflight talk chat speech-check serve voice up down replay
+.PHONY: find campaign install test lint typecheck check eval eval-live eval-claude call preflight talk chat speech-check serve voice up down replay
 
 install:
 	uv sync
@@ -53,3 +53,9 @@ down:
 
 replay:
 	uv run python -m haggle.events.replay $(if $(CALL),--call $(CALL),--file $(FILE))
+
+find:
+	uv run python -m haggle.vendors.cli find --item "$(ITEM)" --near "$(NEAR)" $(ARGS)
+
+campaign:
+	uv run python -m haggle.vendors.cli campaign --near "$(NEAR)" $(ARGS)

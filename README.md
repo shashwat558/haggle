@@ -104,6 +104,31 @@ The agent runs on Gemini (`gemini-3.5-flash-lite`, thinking level `minimal`), ch
 
 Each vendor turn costs at most one model call in the common case. When a vendor line carries one clear price ("per unit" or "total" stated, or obvious from the previous quote), the runtime records the quote and asks the policy for the next move itself, then hands the model a `[system]` note with the decision, so the model only phrases the reply. Accepting and walking away are fixed lines spoken by code, followed by `end_call`. Ambiguous lines still go to the model, which calls the tools itself.
 
+## Finding and calling nearby vendors
+
+```
+make find ITEM="ergonomic office chairs" NEAR="Koramangala, Bengaluru"
+make campaign NEAR="Koramangala, Bengaluru" ARGS="--max 5"
+make campaign NEAR="Koramangala, Bengaluru" ARGS="--simulate"
+```
+
+`find` geocodes the area, searches Google Places (when `HAGGLE_GOOGLE_PLACES_KEY` is set) and
+OpenStreetMap, keeps open businesses with a phone number inside the radius, normalizes numbers
+to E.164 and ranks by distance, then rating. `campaign` does the same search for the brief's item,
+shows the list, asks once before dialing, and then negotiates with each vendor one call at a time
+under the same brief and ceiling. It prints each outcome, picks the cheapest deal and saves the
+run to `var/campaigns/`.
+
+Guard rails: real calls only between 10:00 and 19:00 IST, Monday to Saturday (`--any-time` to
+override); numbers in `var/do-not-call.txt` are never dialed; `--max` caps the list (default 5);
+`--stop-after N` ends the run after N deals; and the run refuses to start until preflight passes
+for Gemini, speech, Twilio, the tunnel and the tool server. `--simulate` runs the same flow
+against simulated vendors with random personas, so the whole pipeline can be shown without
+placing a call.
+
+OpenStreetMap is free but few Indian shops list a phone there; Google Places has phone numbers
+for most businesses and needs an API key with the Places API (New) enabled.
+
 ## Hinglish
 
 Set `HAGGLE_AGENT_LANGUAGE=hinglish` and the agent speaks the way an Indian purchase manager
