@@ -28,3 +28,30 @@ def test_extract(text: str, expected: list[int]) -> None:
 @pytest.mark.parametrize("text", ["One moment, please.", "two more questions", "Got it, one sec"])
 def test_small_number_words_are_not_prices(text: str) -> None:
     assert extract_numbers(text) == []
+
+
+HINDI_CASES = [
+    ("अड़तालीस हज़ार", 48000),
+    ("48 हज़ार", 48000),
+    ("\u096a\u096e,\u0966\u0966\u0966 रुपये", 48000),
+    ("डेढ़ लाख", 150000),
+    ("साढ़े चार हज़ार per piece", 4500),
+    ("सवा लाख", 125000),
+    ("पौने दो लाख", 175000),
+    ("ढाई सौ", 250),
+    ("पैंसठ हज़ार पाँच सौ", 65500),
+    ("pachaas hazaar", 50000),
+    ("saadhe chaar hazaar", 4500),
+    ("dedh lakh", 150000),
+    ("हज़ार रुपये", 1000),
+]
+
+
+def test_hindi_amounts() -> None:
+    for text, want in HINDI_CASES:
+        assert [int(n) for n in extract_numbers(text)] == [want], text
+
+
+def test_hindi_words_that_are_not_prices() -> None:
+    for text in ("हम ये दो दिन में देंगे", "ke saath delivery", "do you have chairs", "एक मिनट"):
+        assert extract_numbers(text) == [], text

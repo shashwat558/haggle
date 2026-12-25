@@ -56,3 +56,13 @@ def test_implausible_jump_is_left_to_the_model() -> None:
 
 def test_total_not_divisible_by_quantity_is_left_to_the_model() -> None:
     assert read_quote("62001 total", 7) is None
+
+
+def test_hindi_total_with_delivery() -> None:
+    q = read_quote("सारे 10 chairs का कुल अड़तालीस हज़ार, डिलीवरी free", 10)
+    assert q is not None and q.total == 4_800_000 and q.inclusions == ("delivery",)
+
+
+def test_hindi_per_piece() -> None:
+    q = read_quote("साढ़े चार हज़ार per piece पड़ेगा जी", 10)
+    assert q is not None and q.unit_price == 450_000

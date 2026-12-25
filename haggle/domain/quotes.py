@@ -12,11 +12,19 @@ TOTAL_CUE = re.compile(
     r"for the (whole|full|entire) (order|lot|quantity))\b",
     re.IGNORECASE,
 )
+HINDI_UNIT_CUE = re.compile(
+    r"(प्रति|पर पीस|पीस का|एक का|हर एक|per piece|ek ka|har ek|prati)", re.IGNORECASE
+)
+HINDI_TOTAL_CUE = re.compile(
+    r"(कुल|टोटल|सब मिला|सबका|सब का|सारे|पूरे|kul|sab mila|sabka|saare|poore)", re.IGNORECASE
+)
 INCLUSIONS = {
-    "delivery": re.compile(r"\b(delivery|shipping|free delivery)\b", re.IGNORECASE),
-    "installation": re.compile(r"\b(installation|install|setup)\b", re.IGNORECASE),
-    "warranty": re.compile(r"\bwarranty\b", re.IGNORECASE),
-    "tax": re.compile(r"\b(gst|tax|taxes)\b", re.IGNORECASE),
+    "delivery": re.compile(r"\b(delivery|shipping|free delivery)\b|डिलीवरी", re.IGNORECASE),
+    "installation": re.compile(
+        r"\b(installation|install|setup)\b|इंस्टॉल|इंस्टाल|फिटिंग", re.IGNORECASE
+    ),
+    "warranty": re.compile(r"\bwarranty\b|वारंटी|गारंटी", re.IGNORECASE),
+    "tax": re.compile(r"\b(gst|tax|taxes)\b|जीएसटी|टैक्स", re.IGNORECASE),
 }
 MAX_RATIO = 3.0
 
@@ -62,8 +70,8 @@ def read_quote(
     if len(amounts) != 1:
         return None
     amount = amounts[0]
-    unit_cue = bool(UNIT_CUE.search(text))
-    total_cue = bool(TOTAL_CUE.search(text))
+    unit_cue = bool(UNIT_CUE.search(text) or HINDI_UNIT_CUE.search(text))
+    total_cue = bool(TOTAL_CUE.search(text) or HINDI_TOTAL_CUE.search(text))
     if unit_cue and not total_cue:
         total = amount * quantity
     elif total_cue and not unit_cue:
