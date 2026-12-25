@@ -4,6 +4,8 @@ Haggle places outbound phone calls to vendors, negotiates the price of one item 
 
 A language model conducts each conversation, and a deterministic policy engine owns every number. No price reaches a vendor unless code authorized it.
 
+Demo site: [`docs/index.html`](docs/index.html), a one-page tour with a playable Hinglish negotiation (served by GitHub Pages from `docs/`).
+
 ## Architecture
 
 ```mermaid
