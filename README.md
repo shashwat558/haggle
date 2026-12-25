@@ -112,8 +112,8 @@ make campaign NEAR="Koramangala, Bengaluru" ARGS="--max 5"
 make campaign NEAR="Koramangala, Bengaluru" ARGS="--simulate"
 ```
 
-`find` geocodes the area, searches Google Places (when `HAGGLE_GOOGLE_PLACES_KEY` is set) and
-OpenStreetMap, keeps open businesses with a phone number inside the radius, normalizes numbers
+`find` geocodes the area, searches Overture Maps, OpenStreetMap and (only if
+`HAGGLE_GOOGLE_PLACES_KEY` is set) Google Places, keeps open businesses with a phone number inside the radius, normalizes numbers
 to E.164 and ranks by distance, then rating. `campaign` does the same search for the brief's item,
 shows the list, asks once before dialing, and then negotiates with each vendor one call at a time
 under the same brief and ceiling. It prints each outcome, picks the cheapest deal and saves the
@@ -126,8 +126,11 @@ for Gemini, speech, Twilio, the tunnel and the tool server. `--simulate` runs th
 against simulated vendors with random personas, so the whole pipeline can be shown without
 placing a call.
 
-OpenStreetMap is free but few Indian shops list a phone there; Google Places has phone numbers
-for most businesses and needs an API key with the Places API (New) enabled.
+Overture Maps is the default and free: an open places dataset (Meta, Microsoft, Amazon and
+others) read straight from its public bucket with DuckDB, no key. Around Koramangala it has
+phone numbers for 460 of 538 furniture places, against 5 of 137 on OpenStreetMap. The first
+search of an area takes about a minute; results are cached in `var/cache/overture` for a week.
+Google Places is optional.
 
 ## Hinglish
 

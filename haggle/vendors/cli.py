@@ -15,6 +15,7 @@ from haggle.vendors.campaign import CallResult, Placer, SimulatedPlacer, TwilioP
 from haggle.vendors.search import (
     GooglePlaces,
     OpenStreetMap,
+    OvertureMaps,
     VendorHit,
     VendorSource,
     find_vendors,
@@ -38,6 +39,7 @@ def sources(settings: Settings, http: httpx.AsyncClient) -> list[VendorSource]:
     found: list[VendorSource] = []
     if settings.google_places_api_key:
         found.append(GooglePlaces(settings.google_places_api_key.get_secret_value(), http))
+    found.append(OvertureMaps(http))
     found.append(OpenStreetMap(http))
     return found
 
@@ -68,8 +70,9 @@ async def search(
     async with httpx.AsyncClient(timeout=30) as http:
         place = await geocode(http, near)
         print(f"searching for {item!r} within {radius_m / 1000:.0f} km of {place.label[:70]}")
-        if not settings.google_places_api_key:
-            print("(no HAGGLE_GOOGLE_PLACES_KEY: using OpenStreetMap only, few shops list phones)")
+        print(
+            "(searching Overture Maps open data; the first search of an area takes about a minute)"
+        )
         hits, problems = await find_vendors(
             sources(settings, http), item, place, radius_m, blocked_numbers(), limit
         )
