@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     elevenlabs_similarity: float = Field(default=0.8, ge=0, le=1)
     elevenlabs_style: float = Field(default=0.2, ge=0, le=1)
     elevenlabs_speed: float = Field(default=1.0, ge=0.7, le=1.2)
+    google_places_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("HAGGLE_GOOGLE_PLACES_KEY", "HAGGLE_GOOGLE_PLACES_API_KEY"),
+    )
     agent_language: str = Field(default="en", pattern=r"^(en|hinglish)$")
     elevenlabs_stt_api_key: SecretStr | None = Field(
         default=None,
