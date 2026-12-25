@@ -51,9 +51,10 @@ async def check_speech(s: Settings, http: httpx.AsyncClient) -> Check:
         json={"text": "Hi.", "model_id": "eleven_flash_v2_5"},
     )
     if r.status_code == 200:
+        stt_key = s.elevenlabs_stt_api_key or s.elevenlabs_api_key
         heard = await http.post(
             "https://api.elevenlabs.io/v1/speech-to-text",
-            headers={"xi-api-key": s.elevenlabs_api_key.get_secret_value()},
+            headers={"xi-api-key": stt_key.get_secret_value()},
             data={"model_id": "scribe_v2"},
             files={"file": ("check.wav", ulaw_to_wav16k(r.content), "audio/wav")},
         )
@@ -61,8 +62,8 @@ async def check_speech(s: Settings, http: httpx.AsyncClient) -> Check:
             return Check(
                 "speech",
                 FAIL,
-                "key can speak but not transcribe: enable the Speech to Text permission "
-                "on this ElevenLabs API key",
+                "the transcription key lacks the Speech to Text permission; enable it or "
+                "set HAGGLE_ELEVENLABS_STT_API_KEY to a key that has it",
             )
         if heard.status_code != 200:
             return Check("speech", FAIL, f"transcription HTTP {heard.status_code}")

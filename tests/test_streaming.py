@@ -107,3 +107,31 @@ async def test_elevenlabs_stream_raises_on_error() -> None:
         speech = ElevenLabsSpeech("key", "voice1", http)
         with pytest.raises(httpx.HTTPStatusError):
             [c async for c in speech.stream("Hello")]
+
+
+async def test_transcription_can_use_its_own_key() -> None:
+    seen: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen[request.url.path] = request.headers["xi-api-key"]
+        if request.url.path.endswith("speech-to-text"):
+            return httpx.Response(200, json={"text": "hi", "words": []})
+        return httpx.Response(200, content=b"\xff" * 160)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        speech = ElevenLabsSpeech("tts-key", "voice1", http, stt_api_key="stt-key")
+        await speech.synthesize("Hello")
+        await speech.transcribe(b"\xff" * 1600)
+    assert seen["/v1/text-to-speech/voice1"] == "tts-key"
+    assert seen["/v1/speech-to-text"] == "stt-key"
+
+
+def test_settings_read_the_stt_key_alias(monkeypatch: object) -> None:
+    import pytest
+
+    from haggle.settings import Settings
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    monkeypatch.setenv("HAGGLE_ELEVENLABS_API_KEY_FOR_STT", "abc")
+    key = Settings(_env_file=None).elevenlabs_stt_api_key
+    assert key is not None and key.get_secret_value() == "abc"

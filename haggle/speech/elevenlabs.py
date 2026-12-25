@@ -18,6 +18,7 @@ class ElevenLabsSpeech:
     tts_model: str = "eleven_flash_v2_5"
     stt_model: str = "scribe_v2"
     name: str = "elevenlabs"
+    stt_api_key: str | None = None
 
     async def synthesize(self, text: str) -> bytes:
         r = await self.http.post(
@@ -49,7 +50,7 @@ class ElevenLabsSpeech:
     async def transcribe(self, ulaw_8k: bytes) -> Transcript:
         r = await self.http.post(
             f"{BASE}/speech-to-text",
-            headers={"xi-api-key": self.api_key},
+            headers={"xi-api-key": self.stt_api_key or self.api_key},
             data={"model_id": self.stt_model, "timestamps_granularity": "word"},
             files={"file": ("utterance.wav", ulaw_to_wav16k(ulaw_8k), "audio/wav")},
             timeout=15,

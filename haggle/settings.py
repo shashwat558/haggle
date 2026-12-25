@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     speech_provider: str = "elevenlabs"
     elevenlabs_api_key: SecretStr | None = None
     elevenlabs_voice_id: str | None = None
+    elevenlabs_stt_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "HAGGLE_ELEVENLABS_STT_API_KEY", "HAGGLE_ELEVENLABS_API_KEY_FOR_STT"
+        ),
+    )
     sarvam_api_key: SecretStr | None = None
 
 
