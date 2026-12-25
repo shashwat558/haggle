@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from haggle.agent.scripted import ScriptedModel
 from haggle.db.session import Database
 from haggle.domain.models import Brief
-from haggle.speech.audio import pcm16_to_ulaw
+from haggle.speech.audio import pack_pcm16, pcm16_to_ulaw
 from haggle.speech.base import Transcript
 from haggle.talk import run_talk
 
@@ -97,3 +97,10 @@ def test_noise_threshold_scales_with_room_noise() -> None:
     assert noise_threshold([QUIET] * 50) == 500
     assert 2500 < noise_threshold([hum] * 50) < 3500
     assert noise_threshold([]) == 500
+
+
+def test_a_single_click_does_not_inflate_the_threshold() -> None:
+    from haggle.talk import noise_threshold
+
+    click = pcm16_to_ulaw(pack_pcm16([30000] * 160))
+    assert noise_threshold([QUIET] * 45 + [click] * 5) == 500

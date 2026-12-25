@@ -74,11 +74,10 @@ def noise_threshold(frames: list[bytes], floor: float = 500.0, factor: float = 3
     levels = sorted(rms(ulaw_to_pcm16(f)) for f in frames)
     if not levels:
         return floor
-    p90 = levels[min(len(levels) - 1, int(len(levels) * 0.9))]
-    return max(floor, p90 * factor)
+    return max(floor, levels[len(levels) // 2] * factor)
 
 
-async def calibrate(mic: AsyncIterator[bytes], frames: int = 60, skip: int = 10) -> float:
+async def calibrate(mic: AsyncIterator[bytes], frames: int = 75, skip: int = 25) -> float:
     taken: list[bytes] = []
     async for frame in mic:
         taken.append(frame)

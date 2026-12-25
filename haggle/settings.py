@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     voice_server_url: str | None = "http://localhost:8001"
     speech_provider: str = "elevenlabs"
     elevenlabs_api_key: SecretStr | None = None
-    elevenlabs_voice_id: str | None = None
+    elevenlabs_voice_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]+$")
     elevenlabs_stt_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices(
