@@ -37,6 +37,8 @@ class MediaBridge:
     finished: bool = False
     turn_started: float | None = None
     turn_ms: list[int] = field(default_factory=list)
+    out_bytes_per_s: int = 8000
+    out_frame: int = FRAME_BYTES
 
     async def handle(self, message: dict[str, Any]) -> None:
         event = message.get("event")
@@ -92,7 +94,7 @@ class MediaBridge:
             if sent == 0 and not pending:
                 await self._on_first_audio()
             pending += chunk
-            usable = len(pending) - len(pending) % FRAME_BYTES
+            usable = len(pending) - len(pending) % self.out_frame
             if usable:
                 await self._send_audio(pending[:usable])
                 sent += usable
@@ -101,7 +103,7 @@ class MediaBridge:
             await self._send_audio(pending)
             sent += len(pending)
         now = time.perf_counter()
-        self.playing_until = max(self.playing_until, now) + sent / 8000
+        self.playing_until = max(self.playing_until, now) + sent / self.out_bytes_per_s
         await self.send(
             {
                 "event": "mark",
@@ -129,7 +131,7 @@ class MediaBridge:
             await self.tools.mark(self.call_id, name, value)
 
     async def _send_audio(self, audio: bytes) -> None:
-        for chunk in frames(audio, FRAME_BYTES * 25):
+        for chunk in frames(audio, self.out_frame * 25):
             await self.send(
                 {
                     "event": "media",

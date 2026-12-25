@@ -47,19 +47,21 @@ class TalkResult:
 
 @dataclass
 class AplaySpeaker:
+    rate: int = 8000
     proc: asyncio.subprocess.Process | None = None
 
     async def _ensure(self) -> asyncio.subprocess.Process:
         if self.proc is None or self.proc.returncode is not None:
+            args = ["-q", "-f", "S16_LE", "-r", str(self.rate), "-c", "1", "-t", "raw"]
             self.proc = await asyncio.create_subprocess_exec(
-                "aplay", *RAW_PCM, stdin=asyncio.subprocess.PIPE
+                "aplay", *args, stdin=asyncio.subprocess.PIPE
             )
         return self.proc
 
     async def play(self, audio: bytes) -> None:
         proc = await self._ensure()
         assert proc.stdin is not None
-        proc.stdin.write(pack_pcm16(ulaw_to_pcm16(audio)))
+        proc.stdin.write(audio if self.rate != 8000 else pack_pcm16(ulaw_to_pcm16(audio)))
         with contextlib.suppress(ConnectionResetError, BrokenPipeError):
             await proc.stdin.drain()
 
@@ -128,6 +130,7 @@ async def run_talk(
     config: RuntimeConfig | None = None,
     half_duplex: bool = True,
     threshold: float | None = None,
+    out_rate: int = 8000,
 ) -> TalkResult:
     app = create_app(db=db, secret=SECRET)
     async with httpx.AsyncClient(
@@ -160,6 +163,8 @@ async def run_talk(
             registry=MemoryLive(),
             hangup=no_hangup,
             make_runtime=make_runtime,
+            out_bytes_per_s=out_rate if out_rate == 8000 else out_rate * 2,
+            out_frame=FRAME_BYTES if out_rate == 8000 else out_rate * 2 // 50,
         )
         if threshold is not None:
             bridge.endpointer.threshold = threshold
@@ -193,6 +198,7 @@ async def run_talk(
 
 async def main_async(args: argparse.Namespace) -> int:
     from haggle.agent.factory import make_model
+    from haggle.agent.prompt import lines_for
     from haggle.settings import get_settings
     from haggle.speech.cache import CachedSpeech
     from haggle.speech.factory import make_speech
@@ -205,7 +211,12 @@ async def main_async(args: argparse.Namespace) -> int:
     brief = Brief.model_validate_json(Path(args.brief).read_text())
     db = Database(settings.database_url)
     async with httpx.AsyncClient(timeout=30) as model_http, httpx.AsyncClient() as speech_http:
-        speech = CachedSpeech(make_speech(settings, speech_http))
+        out_rate = 8000 if args.phone_quality else 24000
+        fmt = "ulaw_8000" if out_rate == 8000 else f"pcm_{out_rate}"
+        speech = CachedSpeech(
+            make_speech(settings, speech_http, output_format=fmt),
+            pinned=lines_for(settings.agent_language).fixed,
+        )
         print("warming up the voice...")
         await speech.warm()
         mic = arecord_frames(args.device)
@@ -229,13 +240,15 @@ async def main_async(args: argparse.Namespace) -> int:
             speech,
             db,
             mic,
-            AplaySpeaker(),
+            AplaySpeaker(rate=out_rate),
             config=RuntimeConfig(
                 model_timeout_s=settings.model_timeout_s,
                 stt_threshold=settings.stt_confidence_threshold,
+                language=settings.agent_language,
             ),
             half_duplex=not args.full_duplex,
             threshold=threshold,
+            out_rate=out_rate,
         )
     final = format_minor(result.final_total) if result.final_total is not None else "-"
     print(f"\noutcome {result.outcome}, final total {final}")
@@ -252,6 +265,7 @@ def main() -> None:
     p.add_argument("--model", choices=["gemini", "claude", "scripted"], default=None)
     p.add_argument("--device", default="default", help="ALSA capture device, e.g. pipewire")
     p.add_argument("--threshold", type=float, default=None, help="skip noise calibration")
+    p.add_argument("--phone-quality", action="store_true", help="play 8 kHz audio like a call")
     p.add_argument(
         "--full-duplex", action="store_true", help="keep the mic open while the agent speaks"
     )

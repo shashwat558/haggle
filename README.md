@@ -104,6 +104,22 @@ The agent runs on Gemini (`gemini-3.5-flash-lite`, thinking level `minimal`), ch
 
 Each vendor turn costs at most one model call in the common case. When a vendor line carries one clear price ("per unit" or "total" stated, or obvious from the previous quote), the runtime records the quote and asks the policy for the next move itself, then hands the model a `[system]` note with the decision, so the model only phrases the reply. Accepting and walking away are fixed lines spoken by code, followed by `end_call`. Ambiguous lines still go to the model, which calls the tools itself.
 
+## Hinglish
+
+Set `HAGGLE_AGENT_LANGUAGE=hinglish` and the agent speaks the way an Indian purchase manager
+would on the phone: Hindi in Devanagari, the usual English business words in Latin script, and
+every amount in digits. The fixed lines (disclosure, holding, deal, walk-away) have Hinglish
+versions, and ElevenLabs gets `language_code=hi` so Hindi is pronounced natively.
+
+The number parser understands Hindi amounts, both Devanagari and romanized: अड़तालीस हज़ार,
+48 हज़ार, डेढ़ लाख, साढ़े चार हज़ार, सवा लाख, pachaas hazaar. The same parser feeds the speech guard,
+the quote reader and the tool server's quote check, so the invariants hold in either language.
+A price the policy did not authorize is blocked whether it is written as 48000 or as अड़तालीस हज़ार.
+
+Voice: `eleven_turbo_v2_5` by default (about 350 ms to first audio). `HAGGLE_ELEVENLABS_STABILITY`,
+`_SIMILARITY`, `_STYLE` and `_SPEED` tune delivery. `make talk` plays 24 kHz audio; calls are 8 kHz
+μ-law because that is what the phone network carries (`make talk ARGS=--phone-quality` to hear it).
+
 ## First live call
 
 1. Fill `.env`: `HAGGLE_GEMINI_KEY`, `HAGGLE_ELEVENLABS_API_KEY` and a voice your plan allows (free plans: premade voices only, e.g. `cjVigY5qzO86Huf0OWal`), and the three `HAGGLE_TWILIO_*` values.

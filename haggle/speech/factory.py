@@ -7,7 +7,10 @@ from haggle.speech.sarvam import SarvamSpeech
 
 
 def make_speech(
-    settings: Settings, http: httpx.AsyncClient, name: str | None = None
+    settings: Settings,
+    http: httpx.AsyncClient,
+    name: str | None = None,
+    output_format: str = "ulaw_8000",
 ) -> SpeechProvider:
     choice = name or settings.speech_provider
     if choice == "elevenlabs":
@@ -18,7 +21,17 @@ def make_speech(
             settings.elevenlabs_api_key.get_secret_value(),
             settings.elevenlabs_voice_id,
             http,
+            tts_model=settings.elevenlabs_tts_model,
             stt_api_key=stt_key.get_secret_value() if stt_key else None,
+            output_format=output_format,
+            language_code="hi" if settings.agent_language == "hinglish" else None,
+            voice_settings={
+                "stability": settings.elevenlabs_stability,
+                "similarity_boost": settings.elevenlabs_similarity,
+                "style": settings.elevenlabs_style,
+                "speed": settings.elevenlabs_speed,
+                "use_speaker_boost": True,
+            },
         )
     if choice == "sarvam":
         if not settings.sarvam_api_key:
