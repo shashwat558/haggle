@@ -137,7 +137,9 @@ async def main_async(args: argparse.Namespace) -> int:
             _stdin_line,
             print,
             voice_for,
-            RuntimeConfig(model_timeout_s=settings.model_timeout_s),
+            RuntimeConfig(
+                model_timeout_s=settings.model_timeout_s, language=settings.agent_language
+            ),
         )
     final = format_minor(result.final_total) if result.final_total is not None else "-"
     print(f"\noutcome {result.outcome}, final total {final}")

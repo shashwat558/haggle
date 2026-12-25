@@ -6,10 +6,10 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from haggle.agent.prompt import CLARIFY_LINE, FAIL_LINE, GOODBYE_LINE, HOLDING_LINE, WALK_AWAY_LINE
+from haggle.agent.prompt import ENGLISH
 from haggle.speech.base import SpeechProvider, StreamingSpeech, Transcript
 
-FIXED_LINES = (HOLDING_LINE, CLARIFY_LINE, FAIL_LINE, GOODBYE_LINE, WALK_AWAY_LINE)
+FIXED_LINES = ENGLISH.fixed
 
 
 @dataclass

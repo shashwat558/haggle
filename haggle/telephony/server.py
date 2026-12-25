@@ -144,6 +144,7 @@ def create_voice_app(
 
 def build_from_settings() -> FastAPI:
     from haggle.agent.factory import make_model as build_model
+    from haggle.agent.prompt import lines_for
     from haggle.settings import get_settings
     from haggle.speech.cache import CachedSpeech, warm_in_background
     from haggle.speech.factory import make_speech
@@ -161,7 +162,9 @@ def build_from_settings() -> FastAPI:
     def make_model(brief: Brief) -> ChatModel:
         return build_model(settings, brief, http=model_http)
 
-    speech = CachedSpeech(make_speech(settings, speech_http))
+    speech = CachedSpeech(
+        make_speech(settings, speech_http), pinned=lines_for(settings.agent_language).fixed
+    )
     app = create_voice_app(
         tools=ToolClient(tool_http, secret),
         speech=speech,
@@ -173,6 +176,7 @@ def build_from_settings() -> FastAPI:
         runtime_config=RuntimeConfig(
             model_timeout_s=settings.model_timeout_s,
             stt_threshold=settings.stt_confidence_threshold,
+            language=settings.agent_language,
         ),
         validate_twilio=twilio.valid,
     )

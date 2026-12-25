@@ -11,17 +11,7 @@ import httpx
 
 from haggle.agent.guard import guard_speech
 from haggle.agent.model import ChatModel, ModelRefused, ModelReply, ToolUse
-from haggle.agent.prompt import (
-    CLARIFY_LINE,
-    FAIL_LINE,
-    GOODBYE_LINE,
-    HOLDING_LINE,
-    TOOLS,
-    WALK_AWAY_LINE,
-    deal_line,
-    disclosure_line,
-    system_prompt,
-)
+from haggle.agent.prompt import TOOLS, lines_for, system_prompt
 from haggle.domain.models import Brief, CallState, Outcome, Speaker
 from haggle.domain.money import to_major, to_minor
 from haggle.domain.quotes import read_quote
@@ -52,6 +42,7 @@ class RuntimeConfig:
     stt_threshold: float = 0.6
     max_steps: int = 8
     max_domain_errors: int = 3
+    language: str = "en"
 
 
 @dataclass
@@ -103,7 +94,8 @@ class AgentRuntime:
         self.speak_out = speak
         self.config = config or RuntimeConfig()
         self.messages: list[dict[str, Any]] = []
-        self.system = system_prompt(brief)
+        self.lines = lines_for(self.config.language)
+        self.system = system_prompt(brief, self.config.language)
         self.seq = 0
         self.authorized: int | None = None
         self.our_totals: list[int] = []
@@ -121,7 +113,7 @@ class AgentRuntime:
 
     async def start(self) -> None:
         await self.tools.transition(self.call_id, CallState.DISCLOSE)
-        line = disclosure_line(self.brief)
+        line = self.lines.disclosure_for(self.brief)
         await self.tools.turn(self.call_id, self.next_seq(), Speaker.AGENT, line, disclosure=True)
         await self.tools.transition(self.call_id, CallState.QUALIFY)
         self.state = CallState.QUALIFY
@@ -152,7 +144,7 @@ class AgentRuntime:
         )
         self.transcript.append(("vendor", text))
         if conf is not None and conf < self.config.stt_threshold:
-            await self._say(CLARIFY_LINE)
+            await self._say(self.lines.clarify)
             return
         if self.state is CallState.QUALIFY:
             await self.tools.transition(self.call_id, CallState.OPEN)
@@ -196,7 +188,7 @@ class AgentRuntime:
             if not reply.tool_uses:
                 return
             if not reply.texts and any(u.name == "end_call" for u in reply.tool_uses):
-                await self._say(GOODBYE_LINE)
+                await self._say(self.lines.goodbye)
             results = [await self._run_tool(u) for u in reply.tool_uses]
             self.messages.append({"role": "user", "content": results})
             if self.closed:
@@ -214,7 +206,7 @@ class AgentRuntime:
                         asyncio.shield(task), self.config.model_timeout_s
                     )
                 except TimeoutError:
-                    await self._say(HOLDING_LINE, holding=True)
+                    await self._say(self.lines.holding, holding=True)
                     reply = await asyncio.wait_for(task, self.config.model_hard_timeout_s)
             except (TimeoutError, ModelRefused) as e:
                 task.cancel()
@@ -226,7 +218,7 @@ class AgentRuntime:
                 self.stats.cost_usd += reply.cost_usd
                 return reply
             if attempt == 0:
-                await self._say(HOLDING_LINE, holding=True)
+                await self._say(self.lines.holding, holding=True)
         raise CallFailed(f"model unavailable: {last_error!r}")
 
     async def _invoke(self, name: str, args: dict[str, Any]) -> ToolResponse:
@@ -241,7 +233,7 @@ class AgentRuntime:
                 if isinstance(e, ToolServerError) and e.status < 500 and e.status != 429:
                     raise CallFailed(f"tool {name} rejected: {e}") from e
                 if attempt == 0:
-                    await self._say(HOLDING_LINE, holding=True)
+                    await self._say(self.lines.holding, holding=True)
         raise CallFailed(f"tool {name} failed twice")
 
     async def _run_tool(self, use: ToolUse) -> dict[str, Any]:
@@ -287,12 +279,12 @@ class AgentRuntime:
         action = move.get("action")
         if action == "accept":
             line, outcome, reason = (
-                deal_line(self.brief),
+                self.lines.deal_for(self.brief),
                 "deal",
                 "vendor stated the agreed total, agent repeated it",
             )
         elif action == "walk_away":
-            line, outcome, reason = WALK_AWAY_LINE, "walk_away", str(move.get("reason", ""))
+            line, outcome, reason = self.lines.walk_away, "walk_away", str(move.get("reason", ""))
         else:
             return
         await self._say(line)
@@ -315,18 +307,20 @@ class AgentRuntime:
             self.outcome = Outcome(result["outcome"])
 
     async def _say(self, text: str, *, holding: bool = False) -> None:
-        verdict = guard_speech(text, self.authorized, self.brief.quantity, self.brief.item)
+        verdict = guard_speech(
+            text, self.authorized, self.brief.quantity, self.brief.item, self.lines.holding
+        )
         if not verdict.ok:
             self.stats.blocked_lines += 1
         line = verdict.text
-        if holding or line == HOLDING_LINE:
+        if holding or line == self.lines.holding:
             self.stats.holding_lines += 1
         try:
             await self.tools.turn(self.call_id, self.next_seq(), Speaker.AGENT, line)
         except ToolServerError as e:
             if e.status == 409:
                 self.stats.blocked_lines += 1
-                line = HOLDING_LINE
+                line = self.lines.holding
                 await self.tools.turn(self.call_id, self.next_seq(), Speaker.AGENT, line)
             else:
                 raise
@@ -342,7 +336,7 @@ class AgentRuntime:
         self.closed = True
         self.outcome = Outcome.FAILED
         try:
-            await self._emit(FAIL_LINE)
+            await self._emit(self.lines.fail)
             await self.tools.close(self.call_id, Outcome.FAILED, reason)
         except (ToolServerError, httpx.HTTPError):
             pass

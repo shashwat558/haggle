@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     speech_provider: str = "elevenlabs"
     elevenlabs_api_key: SecretStr | None = None
     elevenlabs_voice_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]+$")
+    elevenlabs_tts_model: str = "eleven_turbo_v2_5"
+    elevenlabs_stability: float = Field(default=0.45, ge=0, le=1)
+    elevenlabs_similarity: float = Field(default=0.8, ge=0, le=1)
+    elevenlabs_style: float = Field(default=0.2, ge=0, le=1)
+    elevenlabs_speed: float = Field(default=1.0, ge=0.7, le=1.2)
+    agent_language: str = Field(default="en", pattern=r"^(en|hinglish)$")
     elevenlabs_stt_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices(

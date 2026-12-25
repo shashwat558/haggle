@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 
-from haggle.agent.prompt import disclosure_line
+from haggle.agent.prompt import lines_for
 from haggle.domain.models import Brief
 from haggle.settings import get_settings
 from haggle.speech.audio import ulaw_to_pcm16, wav_bytes
@@ -21,7 +21,7 @@ async def run(provider: str | None, brief: Brief, line: str, out: Path) -> int:
     async with httpx.AsyncClient() as http:
         speech = make_speech(settings, http, provider)
         print(f"provider {speech.name}")
-        for text in (disclosure_line(brief), line):
+        for text in (lines_for(settings.agent_language).disclosure_for(brief), line):
             t0 = time.perf_counter()
             audio = await speech.synthesize(text)
             tts_ms = round((time.perf_counter() - t0) * 1000)
