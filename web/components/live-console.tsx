@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EventFeed, linesFrom, PriceChart, Transcript } from "@/components/call-parts";
 import { startMic, Player, type Mic } from "@/lib/audio";
-import { post, wsUrl, type CallDetail, type LogEvent } from "@/lib/api";
+import { api, post, wsUrl, type CallDetail, type LogEvent, type SiteConfig } from "@/lib/api";
 import { inr } from "@/lib/format";
 
 type Phase = "idle" | "connecting" | "live" | "ending";
@@ -29,6 +29,7 @@ const STATUS_TEXT: Record<string, string> = {
 export function LiveConsole({ detail, onEnded }: { detail: CallDetail; onEnded: () => void }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mode, setMode] = useState<"voice" | "text">("voice");
+  const [voiceOff, setVoiceOff] = useState(false);
   const [status, setStatus] = useState<Status>("");
   const [events, setEvents] = useState<LogEvent[]>(detail.event_log);
   const [error, setError] = useState("");
@@ -43,6 +44,17 @@ export function LiveConsole({ detail, onEnded }: { detail: CallDetail; onEnded: 
   const mic = useRef<Mic | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const player = useRef<Player | null>(null);
+
+  useEffect(() => {
+    api<SiteConfig>("/api/config")
+      .then((c) => {
+        if (c.speech === "silent") {
+          setVoiceOff(true);
+          setMode("text");
+        }
+      })
+      .catch(() => undefined);
+  }, []);
   const transcriptBox = useRef<HTMLDivElement | null>(null);
   const startedAt = useRef(0);
   const brief = detail.brief;
@@ -193,11 +205,13 @@ export function LiveConsole({ detail, onEnded }: { detail: CallDetail; onEnded: 
           <div className="field" style={{ marginBottom: 16 }}>
             <label>How will you answer?</label>
             <div className="seg">
-              <button type="button" className={mode === "voice" ? "on" : ""} onClick={() => setMode("voice")}>🎙 Talk (mic)</button>
+              <button type="button" className={mode === "voice" ? "on" : ""} onClick={() => setMode("voice")} disabled={voiceOff}>🎙 Talk (mic)</button>
               <button type="button" className={mode === "text" ? "on" : ""} onClick={() => setMode("text")}>⌨ Type</button>
             </div>
             <span className="note">
-              {mode === "voice"
+              {voiceOff
+                ? "Voice is switched off on this server, so type the vendor's lines."
+                : mode === "voice"
                 ? "Use headphones so the agent doesn't hear itself. Speak after it finishes."
                 : "You type the vendor's lines; you still hear the agent's voice."}
             </span>
