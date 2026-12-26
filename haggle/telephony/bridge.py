@@ -83,6 +83,16 @@ class MediaBridge:
             if runtime.closed:
                 await self._finish()
 
+    async def vendor_text(self, text: str) -> None:
+        async with self.lock:
+            runtime = self.runtime
+            if runtime is None or runtime.closed or not text.strip():
+                return
+            self.turn_started = time.perf_counter()
+            await runtime.on_vendor(text.strip(), 1.0, 0)
+            if runtime.closed:
+                await self._finish()
+
     async def speak(self, line: str) -> None:
         if isinstance(self.speech, StreamingSpeech):
             chunks = self.speech.stream(line)
