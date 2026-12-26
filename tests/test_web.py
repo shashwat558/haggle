@@ -218,3 +218,21 @@ def test_socket_rejects_bad_or_reused_tickets() -> None:
 def test_pcm_frames_convert_to_ulaw() -> None:
     frames = pcm_to_ulaw_frames(pcm(1000, 3) + b"\x01")
     assert len(frames) == 3 and all(len(f) == 160 for f in frames)
+
+
+def test_silent_speech_still_negotiates_by_text() -> None:
+    from haggle.speech.silent import SilentSpeech
+
+    db = Database("sqlite:///:memory:")
+    silent = SilentSpeech()
+    app = create_web_app(db, WebConfig(secret=SECRET), lambda _: silent, ScriptedModel)
+    client = signed_in(TestClient(app))
+    call_id = client.post("/api/calls", json=CALL).json()["call_id"]
+    ticket = client.post(f"/api/calls/{call_id}/ticket").json()["ticket"]
+    with client.websocket_connect(f"/ws/talk/{call_id}?ticket={ticket}") as ws:
+        ws.send_json({"mode": "text"})
+        for line in ["Yes, 60000 total.", "Best is 45000 total.", "Fine, 41000 total."]:
+            time.sleep(0.4)
+            ws.send_json({"type": "say", "text": line})
+        receive_until_ended(ws)
+    assert client.get(f"/api/calls/{call_id}").json()["call"]["outcome"] == "deal"

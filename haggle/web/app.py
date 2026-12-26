@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import contextlib
+import logging
 import re
 import struct
 import time
@@ -25,6 +26,7 @@ from haggle.db.session import Database
 from haggle.domain.models import Brief, new_id
 from haggle.speech.audio import FRAME_BYTES, pcm16_to_ulaw
 from haggle.speech.base import SpeechProvider
+from haggle.speech.silent import SilentSpeech
 from haggle.talk import noise_threshold
 from haggle.telephony.bridge import MediaBridge
 from haggle.telephony.live import MemoryLive
@@ -33,6 +35,8 @@ from haggle.tools.client import ToolClient
 from haggle.tools.contracts import CreateCall
 from haggle.web.auth import check_password, hash_password, sign, unsign
 from haggle.web.schema import UserRow, WebCallRow
+
+log = logging.getLogger("haggle.web")
 
 COOKIE = "haggle_session"
 SESSION_TTL = 14 * 24 * 3600
@@ -593,7 +597,16 @@ def build_from_settings() -> FastAPI:
     voices: dict[str, CachedSpeech] = {}
     warmups: list[asyncio.Task[int]] = []
 
+    speech_name = settings.speech_provider
+    try:
+        build_speech(settings, speech_http, output_format="pcm_24000")
+    except RuntimeError as e:
+        log.warning("voice disabled, typed calls only: %s", e)
+        speech_name = "silent"
+
     def make_speech(language: str) -> SpeechProvider:
+        if speech_name == "silent":
+            return SilentSpeech()
         if language not in voices:
             local = settings.model_copy(update={"agent_language": language})
             voices[language] = CachedSpeech(
@@ -619,7 +632,7 @@ def build_from_settings() -> FastAPI:
             and settings.twilio_auth_token
             and settings.twilio_from_number
         ),
-        speech_name=settings.speech_provider,
+        speech_name=speech_name,
         model_name=model_name,
         runtime=RuntimeConfig(
             model_timeout_s=settings.model_timeout_s,
