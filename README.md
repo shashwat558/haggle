@@ -6,6 +6,36 @@ A language model conducts each conversation, and a deterministic policy engine o
 
 Demo site: [`docs/index.html`](docs/index.html), a one-page tour with a playable Hinglish negotiation (served by GitHub Pages from `docs/`).
 
+## Web app: talk to it in your browser
+
+There is no Twilio balance or phone number on this project yet, so no real phone call is placed. The web app
+lets anyone sign up and play the vendor through their browser microphone instead. Your mic replaces the
+vendor's phone line; everything after the audio is the same code a phone call runs: the media bridge,
+speech-to-text, the policy engine, the tool server, the database writes and the voice.
+
+```
+make web-install   # once: installs the Next.js app in web/
+make web           # API on :8000 and the app on http://localhost:3000
+```
+
+- **Accounts.** Email and password sign-up with scrypt-hashed passwords and a signed, HTTP-only session
+  cookie. Each user sees only their own calls.
+- **Live call screen.** Talk (mic) or type as the vendor. The page lights up each stage as it runs
+  (mic, STT, policy, tool server + DB, voice), streams every event row as it is written, and draws the price
+  path against your budget.
+- **Call record.** Transcript, policy decisions, recorded quotes, every tool call with its arguments and
+  result, the full event log, latency, and the replay check.
+- **Limits for a public demo.** Calls per user per day, maximum call length and concurrent live calls are
+  set with `HAGGLE_WEB_*` variables (see `.env.example`). Set `HAGGLE_WEB_SESSION_SECRET` before exposing it.
+- **Browser audio.** An AudioWorklet resamples the mic to 8 kHz and sends 20 ms PCM frames over a
+  WebSocket (`/ws/talk/{call_id}`, authorised by a short-lived ticket). The server converts them to the
+  same μ-law frames Twilio sends, so `MediaBridge` cannot tell the difference. The agent's voice comes back
+  as 24 kHz PCM.
+
+Microphones only work on HTTPS or localhost. When the API is on another host, set
+`HAGGLE_API_URL` for the Next.js server and `NEXT_PUBLIC_HAGGLE_WS_URL` (for example
+`wss://api.example.com`) for the browser.
+
 ## Architecture
 
 ```mermaid
