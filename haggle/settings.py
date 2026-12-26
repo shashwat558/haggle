@@ -54,6 +54,13 @@ class Settings(BaseSettings):
         ),
     )
     sarvam_api_key: SecretStr | None = None
+    web_session_secret: SecretStr = SecretStr("dev-web-secret-change-me")
+    web_origins: str = "http://localhost:3000"
+    web_daily_call_limit: int = 8
+    web_max_call_s: int = 300
+    web_max_live_calls: int = 4
+    web_allow_signup: bool = True
+    web_secure_cookies: bool = False
 
 
 @lru_cache
