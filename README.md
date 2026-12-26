@@ -36,6 +36,13 @@ Microphones only work on HTTPS or localhost. When the API is on another host, se
 `HAGGLE_API_URL` for the Next.js server and `NEXT_PUBLIC_HAGGLE_WS_URL` (for example
 `wss://api.example.com`) for the browser.
 
+### Deploying it
+
+The API runs on Render and the UI on Vercel. Redis is not used by the web app.
+
+1. On Render, New > Blueprint, pick this repo. `render.yaml` creates the API (`Dockerfile.web`) and a free Postgres database and wires its URL in. Fill in the Gemini and ElevenLabs keys and set `HAGGLE_WEB_ORIGINS` to the Vercel URL.
+2. On Vercel, set Root Directory to `web` and add `HAGGLE_API_URL=https://<api>.onrender.com` and `NEXT_PUBLIC_HAGGLE_WS_URL=wss://<api>.onrender.com`, then redeploy. Both are read at build time.
+
 ## Architecture
 
 ```mermaid
