@@ -1,4 +1,4 @@
-.PHONY: find campaign install test lint typecheck check eval eval-live eval-claude call preflight talk chat speech-check serve voice up down replay
+.PHONY: web web-api web-ui web-install find campaign install test lint typecheck check eval eval-live eval-claude call preflight talk chat speech-check serve voice up down replay
 
 install:
 	uv sync
@@ -59,3 +59,15 @@ find:
 
 campaign:
 	uv run python -m haggle.vendors.cli campaign --near "$(NEAR)" $(ARGS)
+
+web-install:
+	cd web && npm install
+
+web-api:
+	uv run uvicorn haggle.web.app:build_from_settings --factory --host 0.0.0.0 --port 8000
+
+web-ui:
+	cd web && npm run dev
+
+web:
+	$(MAKE) -j2 web-api web-ui
