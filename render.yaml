@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: haggle-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.web
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: HAGGLE_DATABASE_URL
+        fromDatabase:
+          name: haggle-db
+          property: connectionString
+      - key: HAGGLE_WEB_SESSION_SECRET
+        generateValue: true
+      - key: HAGGLE_WEB_SECURE_COOKIES
+        value: "true"
+      - key: HAGGLE_WEB_ORIGINS
+        sync: false
+      - key: HAGGLE_AGENT_PROVIDER
+        value: gemini
+      - key: HAGGLE_AGENT_LANGUAGE
+        value: hinglish
+      - key: HAGGLE_GEMINI_KEY
+        sync: false
+      - key: HAGGLE_ELEVENLABS_API_KEY
+        sync: false
+      - key: HAGGLE_ELEVENLABS_API_KEY_FOR_STT
+        sync: false
+      - key: HAGGLE_ELEVENLABS_VOICE_ID
+        sync: false
+      - key: HAGGLE_AGENT_MODEL
+        value: gemini-3.5-flash-lite
+
+databases:
+  - name: haggle-db
+    plan: free
+    region: singapore
+    databaseName: haggle
+    user: haggle

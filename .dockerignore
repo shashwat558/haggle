@@ -8,3 +8,5 @@ evals/traces
 .pytest_cache
 .env
 PHASES.md
+web
+docs
